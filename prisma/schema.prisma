@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  UNIVERSITY
+  INDUSTRY
+}
+
+enum ChallengeStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ChallengeCategory {
+  SUSTAINABILITY
+  EDUCATION
+  HEALTH
+  ACCESSIBILITY
+  AGRICULTURE
+  URBAN_INFRASTRUCTURE
+  DIGITAL_INCLUSION
+}
+
+enum TeamRole {
+  LEAD
+  MEMBER
+}
+
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+  SELECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  orgName      String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  postedChallenges   Challenge[]     @relation("ChallengePoster")
+  teamMemberships    TeamMember[]
+  ledTeams           Team[]          @relation("TeamLead")
+  reviews            Review[]
+
+  @@index([role])
+  @@index([email])
+}
+
+model Challenge {
+  id           String            @id @default(cuid())
+  title        String
+  slug         String            @unique
+  summary      String
+  description  String
+  category     ChallengeCategory
+  sdg          Int               // UN SDG number 1-17
+  status       ChallengeStatus   @default(OPEN)
+  deadline     DateTime
+  posterId     String
+  poster       User              @relation("ChallengePoster", fields: [posterId], references: [id])
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  teams        Team[]
+
+  @@index([status])
+  @@index([category])
+  @@index([posterId])
+  @@index([deadline])
+}
+
+model Team {
+  id           String   @id @default(cuid())
+  name         String
+  challengeId  String
+  challenge    Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  leadId       String
+  lead         User     @relation("TeamLead", fields: [leadId], references: [id])
+  capacity     Int      @default(4)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members      TeamMember[]
+  submissions  Submission[]
+
+  @@index([challengeId])
+  @@index([leadId])
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      TeamRole @default(MEMBER)
+  joinedAt  DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model Submission {
+  id          String            @id @default(cuid())
+  teamId      String
+  team        Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  title       String
+  summary     String
+  repoUrl     String?
+  demoUrl     String?
+  status      SubmissionStatus  @default(DRAFT)
+  submittedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  review      Review?
+
+  @@index([teamId])
+  @@index([status])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  submissionId String   @unique
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewerId   String
+  reviewer     User     @relation(fields: [reviewerId], references: [id])
+  score        Int      // 1-10
+  feedback     String
+  decision     String   // SELECTED, NEEDS_WORK
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([reviewerId])
+}
