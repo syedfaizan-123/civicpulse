@@ -57,6 +57,7 @@ model User {
   teamMemberships    TeamMember[]
   ledTeams           Team[]          @relation("TeamLead")
   reviews            Review[]
+  submissions        Submission[]
 
   @@index([role])
   @@index([email])
@@ -128,8 +129,10 @@ model TeamMember {
 
 model Submission {
   id          String            @id @default(cuid())
-  teamId      String
-  team        Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamId      String?
+  team        Team?             @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  submitterId String
+  submitter   User              @relation(fields: [submitterId], references: [id])
   title       String
   summary     String
   repoUrl     String?
@@ -151,6 +154,7 @@ model Submission {
   attachments Attachment[]
 
   @@index([teamId])
+  @@index([submitterId])
   @@index([status])
 }
 

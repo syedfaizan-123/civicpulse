@@ -25,7 +25,20 @@ export async function POST(req: NextRequest) {
       include: { team: { include: { challenge: true } } },
     });
     if (!submission) return NextResponse.json({ error: "Submission not found" }, { status: 404 });
-    if (submission.team.challenge.posterId !== session.id) {
+    
+    // Get challenge poster ID (either from team or directly from challenge if no team)
+    let challengeId = submission.team?.challengeId;
+    if (!challengeId) {
+      const challengeWithSubmission = await prisma.challenge.findFirst({
+        where: { teams: { some: { submissions: { some: { id: submissionId } } } } },
+      });
+      challengeId = challengeWithSubmission?.id;
+    }
+    const challenge = await prisma.challenge.findUnique({
+      where: { id: challengeId },
+      select: { posterId: true },
+    });
+    if (!challenge || challenge.posterId !== session.id) {
       return NextResponse.json({ error: "Only the challenge poster can review" }, { status: 403 });
     }
 
@@ -42,7 +55,7 @@ export async function POST(req: NextRequest) {
 
     if (decision === "SELECTED") {
       await prisma.challenge.update({
-        where: { id: submission.team.challengeId },
+        where: { id: submission.team?.challengeId },
         data: { status: "COMPLETED" },
       });
     }

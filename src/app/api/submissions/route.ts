@@ -22,25 +22,26 @@ export async function POST(req: NextRequest) {
       longitude,
     } = await req.json();
     
-    if (!teamId || !title || !summary) {
+    if (!title || !summary) {
       return NextResponse.json({ error: "Title and summary are required" }, { status: 400 });
     }
 
-    const team = await prisma.team.findUnique({
-      where: { id: teamId },
-      include: { challenge: true, submissions: true },
-    });
-    if (!team) return NextResponse.json({ error: "Team not found" }, { status: 404 });
-    if (team.leadId !== session.id) {
-      return NextResponse.json({ error: "Only the team lead can submit" }, { status: 403 });
-    }
-    if (team.submissions.length > 0) {
-      return NextResponse.json({ error: "This team has already submitted a solution" }, { status: 409 });
+    // If teamId is provided, verify team and check for existing submission
+    if (teamId) {
+      const team = await prisma.team.findUnique({
+        where: { id: teamId },
+        include: { challenge: true, submissions: true },
+      });
+      if (!team) return NextResponse.json({ error: "Team not found" }, { status: 404 });
+      if (team.submissions.length > 0) {
+        return NextResponse.json({ error: "This team has already submitted a solution" }, { status: 409 });
+      }
     }
 
     const submission = await prisma.submission.create({
       data: {
-        teamId,
+        teamId: teamId || null,
+        submitterId: session.id,
         title: title.trim(),
         summary,
         repoUrl: repoUrl || null,
@@ -57,10 +58,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await prisma.challenge.update({
-      where: { id: team.challengeId },
-      data: { status: "IN_PROGRESS" },
-    });
+    // If team submission, update challenge status
+    if (teamId) {
+      const team = await prisma.team.findUnique({ where: { id: teamId } });
+      if (team) {
+        await prisma.challenge.update({
+          where: { id: team.challengeId },
+          data: { status: "IN_PROGRESS" },
+        });
+      }
+    }
 
     return NextResponse.json({ ok: true, submission });
   } catch (err) {

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 import { Users, Lightbulb, FileText, Trophy, ArrowRight, Inbox, Clock, Flag, CheckCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -32,9 +33,15 @@ export default async function DashboardPage() {
         {/* Header */}
         <section className="bg-bg-secondary border-b border-border-light py-12 lg:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <h1 className="font-heading font-semibold text-4xl sm:text-5xl text-text-primary mb-3">Welcome back, {session.name.split(" ")[0]}</h1>
-              <p className="text-lg text-text-secondary">Your teams, submissions, and progress at a glance.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="max-w-3xl">
+                <h1 className="font-heading font-semibold text-4xl sm:text-5xl text-text-primary mb-3">Welcome back, {session.name.split(" ")[0]}</h1>
+                <p className="text-lg text-text-secondary">Your teams, submissions, and progress at a glance.</p>
+              </div>
+              <StyledLink href="/challenges/new" variant="primary" className="gap-2 whitespace-nowrap">
+                <Lightbulb className="h-5 w-5" />
+                Post a Challenge
+              </StyledLink>
             </div>
           </div>
         </section>

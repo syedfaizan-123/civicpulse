@@ -6,9 +6,6 @@ import { generateSlug } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  if (session.role === "STUDENT") {
-    return NextResponse.json({ error: "Only universities and industry can post challenges" }, { status: 403 });
-  }
 
   try {
     const { 

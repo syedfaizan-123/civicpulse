@@ -361,13 +361,32 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
               </Card>
             )}
 
-            {session?.role === "STUDENT" && challenge.status === "OPEN" && !myTeam && (
+            {session && challenge.status === "OPEN" && !myTeam && (
               <Card>
                 <CardHeader>
                   <h2 className="font-heading font-semibold text-xl text-text-primary">Form a New Team</h2>
                 </CardHeader>
                 <CardContent>
                   <JoinTeamForm challengeId={challenge.id} createNew />
+                </CardContent>
+              </Card>
+            )}
+
+            {session && challenge.status === "OPEN" && !myTeam && (
+              <Card>
+                <CardHeader>
+                  <h2 className="font-heading font-semibold text-xl text-text-primary">Submit as Individual</h2>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-text-secondary mb-4">Submit a solution without forming a team.</p>
+                  <StyledLink 
+                    href={`/challenges/${challenge.id}/submit`}
+                    variant="primary" 
+                    className="w-full gap-2 justify-center"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Submit as Individual
+                  </StyledLink>
                 </CardContent>
               </Card>
             )}
@@ -384,15 +403,13 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
                         View Submission
                       </Button>
                     </Link>
-                  ) : myTeam.lead.id === session?.id ? (
+                  ) : (
                     <Link href={`/challenges/${challenge.id}/submit?team=${myTeam.id}`}>
                       <Button variant="primary" className="w-full gap-2">
                         <FileText className="h-4 w-4" />
                         Submit Solution
                       </Button>
                     </Link>
-                  ) : (
-                    <p className="text-sm text-text-muted">Only the team lead can submit.</p>
                   )}
                 </CardContent>
               </Card>

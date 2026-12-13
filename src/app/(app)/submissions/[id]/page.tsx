@@ -35,7 +35,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
 
   if (!submission) notFound();
 
-  const isPoster = session?.id === submission.team.challenge.poster.id;
+  const isPoster = session?.id === submission.team?.challenge.poster.id;
   const canReview = isPoster && submission.status === "SUBMITTED";
 
   const hasLocation = submission.latitude != null && submission.longitude != null;
@@ -43,7 +43,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10">
       <Link
-        href={`/challenges/${submission.team.challenge.id}`}
+        href={`/challenges/${submission.team?.challenge.id}`}
         className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors mb-6"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to challenge
@@ -53,10 +53,10 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
         <Badge variant={submission.status === "SELECTED" ? "success" : submission.status === "REVIEWED" ? "warning" : "default"}>
           {submission.status}
         </Badge>
-        <span className="text-sm text-text-muted">by {submission.team.name}</span>
+        <span className="text-sm text-text-muted">by {submission.team?.name || 'Individual'}</span>
       </div>
       <h1 className="font-heading font-semibold text-3xl text-text-primary mb-2">{submission.title}</h1>
-      <p className="text-text-muted mb-8">{submission.team.challenge.title}</p>
+      <p className="text-text-muted mb-8">{submission.team?.challenge.title || 'Challenge'}</p>
 
       <div className="grid sm:grid-cols-2 gap-4 mb-8">
         {submission.repoUrl && (
@@ -164,9 +164,9 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
         <CardHeader><h2 className="font-semibold text-text-primary">Team</h2></CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {submission.team.members.map((m) => (
+            {submission.team?.members.map((m) => (
               <span key={m.id} className="px-3 py-1 bg-bg-muted border border-border-light rounded-full text-sm text-text-secondary">{m.user.name}</span>
-            ))}
+            )) || []}
           </div>
         </CardContent>
       </Card>
@@ -200,7 +200,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
       )}
 
       {!isPoster && !submission.review && (
-        <p className="text-sm text-text-muted mt-8">Awaiting review by {submission.team.challenge.poster.orgName || submission.team.challenge.poster.name}.</p>
+        <p className="text-sm text-text-muted mt-8">Awaiting review by {submission.team?.challenge.poster.orgName || submission.team?.challenge.poster.name || 'the challenge poster'}.</p>
       )}
     </div>
   );

@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
       if (!submission) {
         return NextResponse.json({ error: "Submission not found" }, { status: 404 });
       }
-      if (submission.team.leadId !== session.id && session.role === "STUDENT") {
+      if (submission.team?.leadId !== session.id && session.role === "STUDENT") {
         return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
       }
     } else {
@@ -145,7 +145,7 @@ export async function DELETE(req: NextRequest) {
     if (attachment.challenge) {
       hasPermission = attachment.challenge.posterId === session.id || session.role !== "STUDENT";
     } else if (attachment.submission) {
-      hasPermission = attachment.submission.team.leadId === session.id || session.role !== "STUDENT";
+      hasPermission = attachment.submission.team?.leadId === session.id || session.role !== "STUDENT";
     }
 
     if (!hasPermission) {
