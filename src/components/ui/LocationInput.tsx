@@ -75,7 +75,11 @@ export default function LocationInput({
 
   // Initialize Leaflet map
   useEffect(() => {
-    if (!showMap || !mapContainerRef.current || mapRef.current) return;
+    if (!showMap || !mapContainerRef.current) return;
+
+    let mapInstance: any = null;
+    let tileLayerInstance: any = null;
+    let markerInstance: any = null;
 
     const initMap = async () => {
       try {
@@ -89,43 +93,38 @@ export default function LocationInput({
           shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
         });
 
-        const map = L.map(mapContainerRef.current!, {
+        mapInstance = L.map(mapContainerRef.current!, {
           center: [mapCenter.lat, mapCenter.lng],
           zoom: mapZoom,
           zoomControl: true,
         });
 
-        tileLayerRef.current = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        tileLayerInstance = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
           maxZoom: 19,
-        }).addTo(map);
+        }).addTo(mapInstance);
 
-        mapRef.current = map;
+        mapRef.current = mapInstance;
 
         // Add existing marker if coordinates exist
         if (selectedMarker) {
-          markerRef.current = L.marker([selectedMarker.lat, selectedMarker.lng], {
+          markerInstance = L.marker([selectedMarker.lat, selectedMarker.lng], {
             draggable: true,
           })
-            .addTo(map)
+            .addTo(mapInstance)
             .bindPopup("Selected location")
             .openPopup();
 
-          markerRef.current.on("dragend", (e: any) => {
+          markerInstance.on("dragend", (e: any) => {
             const pos = e.target.getLatLng();
             handleMarkerSelect(pos.lat, pos.lng);
           });
         }
 
         // Click to select location
-        map.on("click", (e: any) => {
+        mapInstance.on("click", (e: any) => {
           handleMarkerSelect(e.latlng.lat, e.latlng.lng);
         });
-
-        // Cleanup
-        return () => {
-          map.remove();
-        };
       } catch (err) {
         console.error("Map initialization error:", err);
         setMapError("Failed to load map. Please use manual entry.");
@@ -133,6 +132,25 @@ export default function LocationInput({
     };
 
     initMap();
+
+    // Cleanup function
+    return () => {
+      if (markerInstance) {
+        markerInstance.off("dragend");
+        markerInstance.remove();
+        markerInstance = null;
+      }
+      if (tileLayerInstance) {
+        tileLayerInstance.remove();
+        tileLayerInstance = null;
+      }
+      if (mapInstance) {
+        mapInstance.off("click");
+        mapInstance.remove();
+        mapInstance = null;
+        mapRef.current = null;
+      }
+    };
   }, [showMap, mapCenter, mapZoom, selectedMarker]);
 
   const handleMarkerSelect = useCallback((lat: number, lng: number) => {
