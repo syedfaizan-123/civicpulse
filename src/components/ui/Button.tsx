@@ -34,7 +34,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     if (asChild) {
       const child = children as ReactElement<{ className?: string }>;
-      return cloneElement(child, { className: `${classes} ${child.props.className ?? ""}`.trim() });
+      const childClassName = child.props.className ?? "";
+      return cloneElement(child, { className: `${classes} ${childClassName}`.trim() });
     }
 
     return (
