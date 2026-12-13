@@ -70,7 +70,10 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
   const myTeam = session
     ? challenge.teams.find((t) => t.members.some((m) => m.user.id === session.id))
     : null;
-  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  
+  // Compute daysLeft once using a stable reference date
+  const now = new Date();
+  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   const statusInfo = statusLabels[challenge.status];
 
   const hasLocation = challenge.latitude != null && challenge.longitude != null;

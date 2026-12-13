@@ -193,10 +193,12 @@ export default async function ChallengesPage({
             />
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {challenges.map((challenge) => {
-                const deadline = new Date(challenge.deadline);
-                const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                const statusInfo = statusLabels[challenge.status];
+              {(() => {
+                const now = new Date();
+                return challenges.map((challenge) => {
+                  const deadline = new Date(challenge.deadline);
+                  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  const statusInfo = statusLabels[challenge.status];
                 return (
                   <Link key={challenge.id} href={`/challenges/${challenge.id}`} className="block">
                     <Card className="h-full group transition-all duration-300 hover:shadow-[var(--shadow-elevated)] hover:-translate-y-1">
@@ -240,7 +242,7 @@ export default async function ChallengesPage({
                 );
               })}
             </div>
-          )}
+          }
         </div>
       </section>
     </div>
