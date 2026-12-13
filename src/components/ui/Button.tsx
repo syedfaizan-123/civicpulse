@@ -12,20 +12,20 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-primary",
-  secondary: "bg-muted text-foreground hover:bg-muted/80 focus:ring-border",
-  outline: "border border-border bg-transparent hover:bg-muted focus:ring-border",
-  ghost: "bg-transparent hover:bg-muted focus:ring-border",
-  destructive: "bg-destructive text-destructive-foreground hover:brightness-95 focus:ring-destructive",
+  primary: "bg-text-primary text-surface-elevated hover:bg-text-primary/90 focus-visible:ring-text-primary active:scale-[0.98]",
+  secondary: "bg-bg-muted text-text-primary hover:bg-bg-muted/80 focus-visible:ring-border-medium border border-border-light active:scale-[0.98]",
+  outline: "border-2 border-text-primary bg-transparent text-text-primary hover:bg-text-primary/5 focus-visible:ring-text-primary active:scale-[0.98]",
+  ghost: "bg-transparent text-text-secondary hover:bg-bg-muted hover:text-text-primary focus-visible:ring-border-medium active:scale-[0.98]",
+  destructive: "bg-error text-surface-elevated hover:bg-error/90 focus-visible:ring-error active:scale-[0.98]",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "px-3 py-1.5 text-sm gap-1.5",
-  md: "px-4 py-2 text-sm gap-2",
-  lg: "px-6 py-3 text-base gap-2",
+  sm: "px-4 py-2 text-sm gap-2",
+  md: "px-6 py-3 text-base gap-2.5",
+  lg: "px-8 py-4 text-lg gap-3",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -37,7 +37,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         const child = children as ReactElement<Record<string, unknown>>;
         const childProps = child.props as Record<string, unknown>;
         const childClassName = (childProps.className as string) ?? "";
-        // Don't pass ref to child - let the child (e.g., Link) handle its own ref
         const { ref: _unused, ...restChildProps } = childProps;
         const mergedProps: Record<string, unknown> = {
           ...restChildProps,
@@ -45,7 +44,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         };
         return cloneElement(child, mergedProps);
       }
-      // Fallback: render children as-is with button styles
       return (
         <span ref={ref} className={classes} {...props}>
           {children}
