@@ -80,6 +80,7 @@ export default function LocationInput({
     let mapInstance: any = null;
     let tileLayerInstance: any = null;
     let markerInstance: any = null;
+    let isMounted = true;
 
     const initMap = async () => {
       try {
@@ -92,6 +93,16 @@ export default function LocationInput({
           iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
           shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
         });
+
+        // Check if component is still mounted and container exists
+        if (!isMounted || !mapContainerRef.current) return;
+
+        // Destroy existing map if any (prevents double initialization)
+        if (mapRef.current) {
+          mapRef.current.off("click");
+          mapRef.current.remove();
+          mapRef.current = null;
+        }
 
         mapInstance = L.map(mapContainerRef.current!, {
           center: [mapCenter.lat, mapCenter.lng],
@@ -135,6 +146,8 @@ export default function LocationInput({
 
     // Cleanup function
     return () => {
+      isMounted = false;
+      
       if (markerInstance) {
         markerInstance.off("dragend");
         markerInstance.remove();
@@ -144,10 +157,9 @@ export default function LocationInput({
         tileLayerInstance.remove();
         tileLayerInstance = null;
       }
-      if (mapInstance) {
-        mapInstance.off("click");
-        mapInstance.remove();
-        mapInstance = null;
+      if (mapRef.current) {
+        mapRef.current.off("click");
+        mapRef.current.remove();
         mapRef.current = null;
       }
     };
