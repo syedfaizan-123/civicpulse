@@ -15,9 +15,9 @@ export const EmptyState = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
       className={`flex flex-col items-center text-center py-16 px-4 ${className}`}
       {...props}
     >
-      {icon && <div className="mb-4 text-slate-300">{icon}</div>}
-      <h3 className="text-lg font-medium text-slate-900 mb-1">{title}</h3>
-      <p className="text-slate-500 mb-6 max-w-sm">{description}</p>
+      {icon && <div className="mb-4 text-muted-foreground">{icon}</div>}
+      <h3 className="text-lg font-medium text-foreground mb-1">{title}</h3>
+      <p className="text-muted-foreground mb-6 max-w-sm">{description}</p>
       {action && (
         <Button asChild>
           <a href={action.href}>{action.label}</a>

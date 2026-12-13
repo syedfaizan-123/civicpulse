@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
+import { ThemeProvider } from "@/lib/theme";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,15 +17,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-slate-50 font-sans">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-8 text-center text-sm text-slate-500">
-            <p>CivicPulse — Building bridges between academia, industry, and society.</p>
-          </div>
-        </footer>
+    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
+        <ThemeProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <footer className="border-t border-border bg-card/50 backdrop-blur-sm">
+            <div className="mx-auto max-w-7xl px-4 py-8 text-center text-sm text-muted-foreground">
+              <p>CivicPulse — Building bridges between academia, industry, and society.</p>
+            </div>
+          </footer>
+        </ThemeProvider>
       </body>
     </html>
   );

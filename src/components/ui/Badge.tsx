@@ -6,18 +6,18 @@ type BadgeVariant = "default" | "success" | "warning" | "destructive" | "outline
 
 export const Badge = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant }>(
   ({ className = "", variant = "default", children, ...props }, ref) => {
-    const variants = {
-      default: "bg-slate-100 text-slate-700",
-      success: "bg-emerald-100 text-emerald-700",
-      warning: "bg-amber-100 text-amber-700",
-      destructive: "bg-red-100 text-red-700",
-      outline: "bg-transparent border border-slate-300 text-slate-700",
+    const variants: Record<BadgeVariant, string> = {
+      default: "bg-muted text-foreground",
+      success: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20",
+      warning: "bg-amber-500/15 text-amber-400 border border-amber-500/20",
+      destructive: "bg-red-500/15 text-red-400 border border-red-500/20",
+      outline: "bg-transparent border border-border text-foreground",
     };
 
     return (
       <span
         ref={ref}
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[variant]} ${className}`}
+        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${variants[variant]} ${className}`}
         {...props}
       >
         {children}

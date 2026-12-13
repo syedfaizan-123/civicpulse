@@ -1,3 +1,5 @@
+"use client";
+
 import { ButtonHTMLAttributes, ReactElement, cloneElement, forwardRef } from "react";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
@@ -10,14 +12,14 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-amber-600 text-white hover:bg-amber-700 focus:ring-amber-500",
-  secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200 focus:ring-slate-400",
-  outline: "border border-slate-300 bg-transparent hover:bg-slate-50 focus:ring-slate-400",
-  ghost: "bg-transparent hover:bg-slate-100 focus:ring-slate-400",
-  destructive: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover focus:ring-primary",
+  secondary: "bg-muted text-foreground hover:bg-muted/80 focus:ring-border",
+  outline: "border border-border bg-transparent hover:bg-muted focus:ring-border",
+  ghost: "bg-transparent hover:bg-muted focus:ring-border",
+  destructive: "bg-destructive text-destructive-foreground hover:brightness-95 focus:ring-destructive",
 };
 
 const sizes: Record<Size, string> = {

@@ -1,10 +1,12 @@
+"use client";
+
 import { HTMLAttributes, forwardRef } from "react";
 
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = "", children, ...props }, ref) => (
     <div
       ref={ref}
-      className={`bg-white border border-slate-200 rounded-xl shadow-sm ${className}`}
+      className={`bg-card border border-card-border rounded-xl shadow-sm transition-shadow hover:shadow-md ${className}`}
       {...props}
     >
       {children}
@@ -16,7 +18,7 @@ Card.displayName = "Card";
 
 export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <div ref={ref} className={`px-6 py-4 border-b border-slate-200 ${className}`} {...props}>
+    <div ref={ref} className={`px-6 py-4 border-b border-card-border ${className}`} {...props}>
       {children}
     </div>
   )
@@ -25,7 +27,7 @@ CardHeader.displayName = "CardHeader";
 
 export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <h3 ref={ref} className={`font-semibold text-slate-900 ${className}`} {...props}>
+    <h3 ref={ref} className={`font-semibold text-card-foreground ${className}`} {...props}>
       {children}
     </h3>
   )
@@ -43,7 +45,7 @@ CardContent.displayName = "CardContent";
 
 export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <div ref={ref} className={`px-6 py-4 border-t border-slate-200 bg-slate-50/50 rounded-b-xl ${className}`} {...props}>
+    <div ref={ref} className={`px-6 py-4 border-t border-card-border bg-muted/50 rounded-b-xl ${className}`} {...props}>
       {children}
     </div>
   )
