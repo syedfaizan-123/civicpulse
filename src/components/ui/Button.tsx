@@ -32,23 +32,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = "", variant = "primary", size = "md", asChild, children, ...props }, ref) => {
     const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
 
-    if (asChild) {
-      if (isValidElement(children)) {
-        const child = children as ReactElement<Record<string, unknown>>;
-        const childProps = child.props as Record<string, unknown>;
-        const childClassName = (childProps.className as string) ?? "";
-        const { ref: _unused, ...restChildProps } = childProps;
-        const mergedProps: Record<string, unknown> = {
-          ...restChildProps,
-          className: `${classes} ${childClassName}`.trim(),
-        };
-        return cloneElement(child, mergedProps);
-      }
-      return (
-        <span ref={ref} className={classes} {...props}>
-          {children}
-        </span>
-      );
+    if (asChild && isValidElement(children)) {
+      const child = children as ReactElement<Record<string, unknown>>;
+      const childProps = child.props as Record<string, unknown>;
+      const childClassName = (childProps.className as string) ?? "";
+      // Don't pass ref to child - let the child (e.g., Link) handle its own ref
+      // Spread all other child props and merge className
+      const { ref: _childRef, ...restChildProps } = childProps;
+      const mergedProps: Record<string, unknown> = {
+        ...restChildProps,
+        className: `${classes} ${childClassName}`.trim(),
+      };
+      return cloneElement(child, mergedProps);
     }
 
     return (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Users, Lightbulb, Target, ArrowRight, CheckCircle, TrendingUp, Shield, BookOpen, LayoutDashboard, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 import { Card, CardContent } from "@/components/ui/Card";
 import { prisma } from "@/lib/prisma";
 
@@ -99,15 +100,13 @@ export default async function HomePage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" variant="primary" className="w-full sm:w-auto min-w-[200px] gap-2">
-                <Link href="/challenges">
-                  Explore Challenges
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="w-full sm:w-auto min-w-[200px] gap-2 border-2">
-                <Link href="/challenges/new">Post a Challenge</Link>
-              </Button>
+              <StyledLink href="/challenges" size="lg" variant="primary" className="w-full sm:w-auto min-w-[200px] gap-2 group">
+                Explore Challenges
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </StyledLink>
+              <StyledLink href="/challenges/new" size="lg" variant="outline" className="w-full sm:w-auto min-w-[200px] gap-2 border-2">
+                Post a Challenge
+              </StyledLink>
             </div>
 
             {/* Scroll indicator */}
@@ -322,9 +321,9 @@ export default async function HomePage() {
                       ))}
                     </div>
                     <div className="pt-4 border-t border-border-light">
-                      <Button asChild variant="ghost" className="w-full justify-start gap-2 text-text-secondary hover:text-text-primary">
-                        <Link href="/impact">View All Impact <ArrowRight className="h-4 w-4" /></Link>
-                      </Button>
+                      <StyledLink href="/impact" variant="ghost" className="w-full justify-start gap-2 text-text-secondary hover:text-text-primary">
+                        View All Impact <ArrowRight className="h-4 w-4" />
+                      </StyledLink>
                     </div>
                   </div>
                 </div>
@@ -359,12 +358,12 @@ export default async function HomePage() {
           <h2 className="font-heading font-semibold text-4xl sm:text-5xl lg:text-6xl text-surface-elevated mb-6">Ready to Make an Impact?</h2>
           <p className="text-lg sm:text-xl text-surface-elevated/80 mb-10 max-w-2xl mx-auto">Join thousands of students solving real challenges. Or post your organization&apos;s problem today.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto min-w-[200px] gap-2 bg-surface-elevated hover:bg-surface-elevated/90 border-2 border-surface-elevated/50">
-              <Link href="/signup">Get Started Free <ArrowRight className="h-5 w-5" /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto min-w-[200px] gap-2 border-2 border-surface-elevated text-surface-elevated hover:bg-surface-elevated/10">
-              <Link href="/challenges">Browse Challenges</Link>
-            </Button>
+            <StyledLink href="/signup" size="lg" variant="secondary" className="w-full sm:w-auto min-w-[200px] gap-2 bg-surface-elevated hover:bg-surface-elevated/90 border-2 border-surface-elevated/50">
+              Get Started Free <ArrowRight className="h-5 w-5" />
+            </StyledLink>
+            <StyledLink href="/challenges" size="lg" variant="outline" className="w-full sm:w-auto min-w-[200px] gap-2 border-2 border-surface-elevated text-surface-elevated hover:bg-surface-elevated/10">
+              Browse Challenges
+            </StyledLink>
           </div>
         </div>
       </section>

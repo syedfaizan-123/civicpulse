@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useTheme } from "@/lib/theme";
-import { LayoutDashboard, Lightbulb, Users, Menu, User, Sun, Moon, LogOut } from "lucide-react";
+import { LayoutDashboard, Lightbulb, Users, Menu, Sun, Moon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
@@ -73,9 +74,9 @@ export default function Navbar() {
               <Link href="/login" className="px-5 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-bg-muted rounded-lg transition-all duration-200">
                 Sign In
               </Link>
-              <Button asChild variant="primary" size="sm" className="gap-2">
-                <Link href="/signup">Get Started</Link>
-              </Button>
+              <StyledLink href="/signup" variant="primary" size="sm" className="gap-2">
+                Get Started
+              </StyledLink>
             </div>
 
             {/* Mobile Menu Button */}
@@ -115,9 +116,9 @@ export default function Navbar() {
                 <Link href="/login" className="px-4 py-3 rounded-xl text-base font-medium text-text-secondary hover:text-text-primary hover:bg-bg-muted transition-all duration-200 text-center">
                   Sign In
                 </Link>
-                <Button asChild variant="primary" className="gap-2" onClick={() => setMobileMenuOpen(false)}>
-                  <Link href="/signup">Get Started</Link>
-                </Button>
+                <StyledLink href="/signup" variant="primary" className="gap-2" onClick={() => setMobileMenuOpen(false)}>
+                  Get Started
+                </StyledLink>
               </div>
             </div>
           </div>

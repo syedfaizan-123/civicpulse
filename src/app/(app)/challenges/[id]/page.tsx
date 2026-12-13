@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 import { Calendar, Users, Building2, ArrowLeft, Trophy, FileText, Clock, Flag } from "lucide-react";
 import type { ChallengeCategory, ChallengeStatus } from "@prisma/client";
 import JoinTeamForm from "./JoinTeamForm";
@@ -119,9 +120,9 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
                     <h3 className="font-heading font-semibold text-xl text-text-primary mb-2">No Teams Yet</h3>
                     <p className="text-text-secondary mb-6">{session?.role === "STUDENT" ? "Be the first to form a team and tackle this challenge!" : "Teams will appear here once students join."}</p>
                     {session?.role === "STUDENT" && challenge.status === "OPEN" && (
-                      <Button asChild variant="primary" className="gap-2">
-                        <Link href={`/challenges/${challenge.id}?form=new-team`}>Form a Team</Link>
-                      </Button>
+                      <StyledLink href={`/challenges/${challenge.id}?form=new-team`} variant="primary" className="gap-2">
+                        Form a Team
+                      </StyledLink>
                     )}
                   </CardContent>
                 </Card>

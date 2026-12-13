@@ -1,7 +1,7 @@
 "use client";
 
 import { HTMLAttributes, forwardRef } from "react";
-import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 
 export const EmptyState = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { 
   icon?: React.ReactNode;
@@ -21,9 +21,9 @@ export const EmptyState = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
       <h3 className="font-heading text-2xl font-semibold text-text-primary mb-2">{title}</h3>
       <p className="text-text-secondary mb-8 max-w-sm leading-relaxed">{description}</p>
       {action && (
-        <Button asChild variant="primary" className="w-full sm:w-auto">
-          <a href={action.href}>{action.label}</a>
-        </Button>
+        <StyledLink href={action.href} variant="primary" className="w-full sm:w-auto">
+          {action.label}
+        </StyledLink>
       )}
     </div>
   )

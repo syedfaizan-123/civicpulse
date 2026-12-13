@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
 import { Input } from "@/components/ui/Input";
 import { Calendar, Users, Lightbulb, ChevronDown, Filter } from "lucide-react";
 import type { ChallengeCategory, ChallengeStatus } from "@prisma/client";
@@ -177,12 +178,10 @@ export default async function ChallengesPage({
             <p className="text-text-secondary">
               {challenges.length === 1 ? "1 challenge found" : `${challenges.length} challenges found`}
             </p>
-            <Button asChild variant="primary" size="sm" className="gap-2">
-              <Link href="/challenges/new">
-                <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                Post a Challenge
-              </Link>
-            </Button>
+            <StyledLink href="/challenges/new" variant="primary" size="sm" className="gap-2">
+              <Lightbulb className="h-4 w-4" aria-hidden="true" />
+              Post a Challenge
+            </StyledLink>
           </div>
 
           {challenges.length === 0 ? (
