@@ -7,7 +7,21 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
 
   try {
-    const { teamId, title, summary, repoUrl, demoUrl } = await req.json();
+    const { 
+      teamId, 
+      title, 
+      summary, 
+      repoUrl, 
+      demoUrl,
+      // Location fields
+      address,
+      city,
+      state,
+      country,
+      latitude,
+      longitude,
+    } = await req.json();
+    
     if (!teamId || !title || !summary) {
       return NextResponse.json({ error: "Title and summary are required" }, { status: 400 });
     }
@@ -33,6 +47,13 @@ export async function POST(req: NextRequest) {
         demoUrl: demoUrl || null,
         status: "SUBMITTED",
         submittedAt: new Date(),
+        // Location fields
+        address: address || null,
+        city: city || null,
+        state: state || null,
+        country: country || null,
+        latitude: latitude ?? null,
+        longitude: longitude ?? null,
       },
     });
 

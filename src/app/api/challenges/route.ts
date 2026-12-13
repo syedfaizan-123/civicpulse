@@ -11,10 +11,24 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { title, summary, description, category, sdg, deadline } = await req.json();
+    const { 
+      title, 
+      summary, 
+      description, 
+      category, 
+      sdg, 
+      deadline,
+      // Location fields
+      address,
+      city,
+      state,
+      country,
+      latitude,
+      longitude,
+    } = await req.json();
 
     if (!title || !summary || !description || !category || !sdg || !deadline) {
-      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+      return NextResponse.json({ error: "All required fields are required" }, { status: 400 });
     }
     if (title.trim().length < 8) {
       return NextResponse.json({ error: "Title must be at least 8 characters" }, { status: 400 });
@@ -30,6 +44,13 @@ export async function POST(req: NextRequest) {
         sdg: Number(sdg),
         deadline: new Date(deadline),
         posterId: session.id,
+        // Location fields
+        address: address || null,
+        city: city || null,
+        state: state || null,
+        country: country || null,
+        latitude: latitude ?? null,
+        longitude: longitude ?? null,
       },
     });
 

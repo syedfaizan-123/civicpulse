@@ -74,10 +74,20 @@ model Challenge {
   deadline     DateTime
   posterId     String
   poster       User              @relation("ChallengePoster", fields: [posterId], references: [id])
+  
+  // Location fields
+  address      String?
+  city         String?
+  state        String?
+  country      String?
+  latitude     Float?
+  longitude    Float?
+  
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
   teams        Team[]
+  attachments  Attachment[]
 
   @@index([status])
   @@index([category])
@@ -129,7 +139,16 @@ model Submission {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
+  // Location fields
+  address     String?
+  city        String?
+  state       String?
+  country     String?
+  latitude    Float?
+  longitude   Float?
+
   review      Review?
+  attachments Attachment[]
 
   @@index([teamId])
   @@index([status])
@@ -148,4 +167,21 @@ model Review {
   updatedAt    DateTime @updatedAt
 
   @@index([reviewerId])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique
+  filename     String?
+  mimeType     String
+  fileSize     Int
+  createdAt    DateTime @default(now())
+
+  challengeId  String?
+  challenge    Challenge? @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  submissionId String?
+  submission   Submission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+  @@index([submissionId])
 }
