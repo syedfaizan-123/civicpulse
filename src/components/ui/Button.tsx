@@ -37,10 +37,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         const child = children as ReactElement<Record<string, unknown>>;
         const childProps = child.props as Record<string, unknown>;
         const childClassName = (childProps.className as string) ?? "";
+        // Don't pass ref to child - let the child (e.g., Link) handle its own ref
+        const { ref: _unused, ...restChildProps } = childProps;
         const mergedProps: Record<string, unknown> = {
-          ...childProps,
+          ...restChildProps,
           className: `${classes} ${childClassName}`.trim(),
-          ref,
         };
         return cloneElement(child, mergedProps);
       }
