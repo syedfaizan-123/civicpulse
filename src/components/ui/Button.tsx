@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonHTMLAttributes, isValidElement, cloneElement, forwardRef, ReactElement } from "react";
+import { ButtonHTMLAttributes, isValidElement, cloneElement, forwardRef, ReactElement, ComponentPropsWithoutRef } from "react";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type Size = "sm" | "md" | "lg";
@@ -33,9 +33,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
 
     if (asChild && isValidElement(children)) {
-      const child = children as ReactElement<{ className?: string }>;
-      const childClassName = child.props.className ?? "";
-      return cloneElement(child, { className: `${classes} ${childClassName}`.trim() });
+      const child = children as ReactElement<Record<string, unknown>>;
+      const childProps = child.props as Record<string, unknown>;
+      const childClassName = (childProps.className as string) ?? "";
+      const mergedProps: Record<string, unknown> = {
+        ...childProps,
+        className: `${classes} ${childClassName}`.trim(),
+      };
+      return cloneElement(child, mergedProps);
     }
 
     return (
