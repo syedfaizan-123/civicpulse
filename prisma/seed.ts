@@ -317,6 +317,7 @@ async function main() {
     const submission = await prisma.submission.create({
       data: {
         teamId: team.id,
+        submitterId: team.leadId,
         title,
         summary,
         repoUrl: repoUrl || null,

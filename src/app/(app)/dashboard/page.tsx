@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/StyledLink";
+import { Input } from "@/components/ui/Input";
 import { Users, Lightbulb, FileText, Trophy, ArrowRight, Inbox, Clock, Flag, CheckCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +38,10 @@ export default async function DashboardPage() {
               <h1 className="font-heading font-semibold text-4xl sm:text-5xl text-text-primary mb-3">Welcome back, {session.name.split(" ")[0]}</h1>
               <p className="text-lg text-text-secondary">Your teams, submissions, and progress at a glance.</p>
             </div>
+            <StyledLink href="/challenges/new" variant="primary" className="gap-2 whitespace-nowrap">
+              <Lightbulb className="h-5 w-5" />
+              Post a Challenge
+            </StyledLink>
           </div>
         </section>
 
@@ -84,12 +90,10 @@ export default async function DashboardPage() {
           {/* My Teams */}
           <div className="flex items-center justify-between mb-8">
             <h2 className="font-heading font-semibold text-2xl text-text-primary">My Teams</h2>
-            <Link href="/challenges">
-              <Button variant="outline" size="sm" className="gap-2">
-                Find a Challenge
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
+            <StyledLink href="/challenges" variant="outline" size="sm" className="gap-2">
+              Find a Challenge
+              <ArrowRight className="h-4 w-4" />
+            </StyledLink>
           </div>
 
           {memberships.length === 0 ? (
@@ -98,68 +102,74 @@ export default async function DashboardPage() {
                 <Inbox className="h-16 w-16 text-text-muted mx-auto mb-6" aria-hidden="true" />
                 <h3 className="font-heading font-semibold text-xl text-text-primary mb-3">No Teams Yet</h3>
                 <p className="text-text-secondary mb-8 max-w-md mx-auto">Browse challenges and join a team to start making an impact.</p>
-                <Link href="/challenges"><Button variant="primary" className="gap-2">Explore Challenges <ArrowRight className="h-4 w-4" /></Button></Link>
+                <StyledLink href="/challenges" variant="primary" className="gap-2">
+                  Explore Challenges
+                  <ArrowRight className="h-4 w-4" />
+                </StyledLink>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-4">
-              {memberships.map(({ team }) => {
-                const sub = team.submissions[0];
-                const challenge = team.challenge;
-                const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                const statusInfo = challenge.status === "OPEN" ? { label: "Open", variant: "success" as const } :
-                                 challenge.status === "IN_PROGRESS" ? { label: "In Progress", variant: "warning" as const } :
-                                 { label: "Completed", variant: "info" as const };
+              {(() => {
+                const now = new Date();
+                return memberships.map(({ team }) => {
+                  const sub = team.submissions[0];
+                  const challenge = team.challenge;
+                  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  const statusInfo = challenge.status === "OPEN" ? { label: "Open", variant: "success" as const } :
+                                   challenge.status === "IN_PROGRESS" ? { label: "In Progress", variant: "warning" as const } :
+                                   { label: "Completed", variant: "info" as const };
 
-                return (
-                  <Card key={team.id} className="group transition-all duration-300 hover:shadow-[var(--shadow-soft)]">
-                    <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                          <h3 className="font-heading font-semibold text-lg text-text-primary truncate">{challenge.title}</h3>
-                          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                          <Badge variant="outline">SDG {challenge.sdg}</Badge>
+                  return (
+                    <Card key={team.id} className="group transition-all duration-300 hover:shadow-[var(--shadow-soft)]">
+                      <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <h3 className="font-heading font-semibold text-lg text-text-primary truncate">{challenge.title}</h3>
+                            <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                            <Badge variant="outline">SDG {challenge.sdg}</Badge>
+                          </div>
+                          <p className="text-sm text-text-secondary mb-2">
+                            Team <span className="font-medium text-text-primary">{team.name}</span> · {team.members.length} members
+                          </p>
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="h-4 w-4" aria-hidden="true" />
+                              {daysLeft > 0 ? `${daysLeft}d left` : "Deadline passed"}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <Users className="h-4 w-4" aria-hidden="true" />
+                              {team.members.map((m) => m.user.name.split(" ")[0]).join(", ")}
+                            </span>
+                          </div>
                         </div>
-                        <p className="text-sm text-text-secondary mb-2">
-                          Team <span className="font-medium text-text-primary">{team.name}</span> · {team.members.length} members
-                        </p>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
-                          <span className="flex items-center gap-1.5">
-                            <Clock className="h-4 w-4" aria-hidden="true" />
-                            {daysLeft > 0 ? `${daysLeft}d left` : "Deadline passed"}
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <Users className="h-4 w-4" aria-hidden="true" />
-                            {team.members.map((m) => m.user.name.split(" ")[0]).join(", ")}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 sm:flex-shrink-0">
-                        {sub ? (
-                          <>
-                            <Badge variant={sub.status === "SELECTED" ? "success" : sub.status === "REVIEWED" ? "warning" : "default"}>
-                              {sub.status}
-                            </Badge>
-                            <Link href={`/submissions/${sub.id}`}>
-                              <Button variant="outline" size="sm">View Submission</Button>
+                        <div className="flex flex-wrap items-center gap-3 sm:flex-shrink-0">
+                          {sub ? (
+                            <>
+                              <Badge variant={sub.status === "SELECTED" ? "success" : sub.status === "REVIEWED" ? "warning" : "default"}>
+                                {sub.status}
+                              </Badge>
+                              <Link href={`/submissions/${sub.id}`}>
+                                <Button variant="outline" size="sm">View Submission</Button>
+                              </Link>
+                            </>
+                          ) : (
+                            <Link href={`/challenges/${challenge.id}`}>
+                              <Button size="sm" variant="primary" className="gap-2">
+                                <FileText className="h-4 w-4" />
+                                Submit Solution
+                              </Button>
                             </Link>
-                          </>
-                        ) : (
+                          )}
                           <Link href={`/challenges/${challenge.id}`}>
-                            <Button size="sm" variant="primary" className="gap-2">
-                              <FileText className="h-4 w-4" />
-                              Submit Solution
-                            </Button>
+                            <Button size="sm" variant="ghost">Open Challenge</Button>
                           </Link>
-                        )}
-                        <Link href={`/challenges/${challenge.id}`}>
-                          <Button size="sm" variant="ghost">Open Challenge</Button>
-                        </Link>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })
+              })()}
             </div>
           )}
         </div>
@@ -198,7 +208,10 @@ export default async function DashboardPage() {
               <h1 className="font-heading font-semibold text-4xl sm:text-5xl text-text-primary mb-2">Welcome back, {session.name.split(" ")[0]}</h1>
               <p className="text-lg text-text-secondary">{session.orgName || "Your organization"}</p>
             </div>
-            <Link href="/challenges/new"><Button variant="primary" className="gap-2"><Lightbulb className="h-5 w-5" />Post a Challenge</Button></Link>
+            <StyledLink href="/challenges/new" variant="primary" className="gap-2">
+              <Lightbulb className="h-5 w-5" />
+              Post a Challenge
+            </StyledLink>
           </div>
 
           {/* Stats */}
@@ -247,7 +260,10 @@ export default async function DashboardPage() {
               <Lightbulb className="h-16 w-16 text-text-muted mx-auto mb-6" aria-hidden="true" />
               <h3 className="font-heading font-semibold text-xl text-text-primary mb-3">No Challenges Posted</h3>
               <p className="text-text-secondary mb-8 max-w-md mx-auto">Post your first societal challenge to start receiving student solutions.</p>
-              <Link href="/challenges/new"><Button variant="primary" className="gap-2">Post a Challenge <ArrowRight className="h-4 w-4" /></Button></Link>
+              <StyledLink href="/challenges/new" variant="primary" className="gap-2">
+                Post a Challenge
+                <ArrowRight className="h-4 w-4" />
+              </StyledLink>
             </CardContent>
           </Card>
         ) : (
@@ -302,9 +318,9 @@ export default async function DashboardPage() {
                           </div>
                         ))}
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
+                      )}
+                    </CardContent>
+                  </Card>
               );
             })}
           </div>

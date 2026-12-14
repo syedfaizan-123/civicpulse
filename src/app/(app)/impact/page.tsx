@@ -82,8 +82,8 @@ export default async function ImpactPage() {
                     )}
                   </div>
                   <h3 className="font-medium text-slate-900 mb-1">{sub.title}</h3>
-                  <p className="text-sm text-slate-500 line-clamp-2">{sub.team.challenge.title}</p>
-                  <p className="text-xs text-slate-400 mt-3">Team {sub.team.name}</p>
+                  <p className="text-sm text-slate-500 line-clamp-2">{sub.team?.challenge.title || 'Challenge'}</p>
+                  <p className="text-xs text-slate-400 mt-3">Team {sub.team?.name || 'Individual'}</p>
                 </CardContent>
               </Card>
             </Link>

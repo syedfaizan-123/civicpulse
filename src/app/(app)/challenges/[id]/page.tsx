@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StyledLink } from "@/components/ui/StyledLink";
-import { Calendar, Users, Building2, ArrowLeft, Trophy, FileText, Clock, Flag } from "lucide-react";
+import { Calendar, Users, Building2, ArrowLeft, Trophy, FileText, Clock, Flag, MapPin, Image } from "lucide-react";
 import type { ChallengeCategory, ChallengeStatus } from "@prisma/client";
 import JoinTeamForm from "./JoinTeamForm";
+import ImageGallery from "@/components/ui/ImageGallery";
 
 const categoryLabels: Record<ChallengeCategory, string> = {
   SUSTAINABILITY: "Sustainability",
@@ -53,6 +54,9 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
         },
         orderBy: { createdAt: "desc" },
       },
+      attachments: {
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
 
@@ -66,8 +70,13 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
   const myTeam = session
     ? challenge.teams.find((t) => t.members.some((m) => m.user.id === session.id))
     : null;
-  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  
+  // Compute daysLeft once using a stable reference date
+  const now = new Date();
+  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   const statusInfo = statusLabels[challenge.status];
+
+  const hasLocation = challenge.latitude != null && challenge.longitude != null;
 
   return (
     <div className="min-h-screen bg-bg-main">
@@ -92,6 +101,78 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
+            {/* Problem Evidence Section */}
+            {(challenge.attachments.length > 0 || hasLocation) && (
+              <section className="space-y-6">
+                <h2 className="font-heading font-semibold text-2xl text-text-primary flex items-center gap-3">
+                  <Image className="h-6 w-6 text-text-primary" aria-hidden="true" />
+                  Problem Evidence
+                </h2>
+
+                {/* Problem Images */}
+                {challenge.attachments.length > 0 && (
+                  <ImageGallery
+                    images={challenge.attachments.map((a) => ({
+                      id: a.id,
+                      key: a.storageKey,
+                      filename: a.filename || "image",
+                      url: `/api/storage/${a.storageKey}`,
+                      mimeType: a.mimeType,
+                      size: a.fileSize,
+                    }))}
+                    title="Problem Images"
+                    emptyMessage="No problem images uploaded"
+                  />
+                )}
+
+                {/* Problem Location */}
+                {hasLocation && (
+                  <Card>
+                    <CardHeader>
+                      <h3 className="font-heading font-semibold text-xl text-text-primary flex items-center gap-2">
+                        <MapPin className="h-5 w-5 text-text-primary" aria-hidden="true" />
+                        Problem Location
+                      </h3>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {challenge.address && (
+                        <div>
+                          <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Street Address</p>
+                          <p className="text-text-secondary">{challenge.address}</p>
+                        </div>
+                      )}
+                      <div className="grid sm:grid-cols-3 gap-4">
+                        {challenge.city && (
+                          <div>
+                            <p className="text-xs font-medium text-text-muted uppercase tracking-wider">City / District</p>
+                            <p className="text-text-secondary">{challenge.city}</p>
+                          </div>
+                        )}
+                        {challenge.state && (
+                          <div>
+                            <p className="text-xs font-medium text-text-muted uppercase tracking-wider">State / Province</p>
+                            <p className="text-text-secondary">{challenge.state}</p>
+                          </div>
+                        )}
+                        {challenge.country && (
+                          <div>
+                            <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Country</p>
+                            <p className="text-text-secondary">{challenge.country}</p>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-sm text-text-muted">
+                        <MapPin className="h-4 w-4" aria-hidden="true" />
+                        <span className="font-mono">
+                          {challenge.latitude?.toFixed(6)}, {challenge.longitude?.toFixed(6)}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </section>
+            )}
+
             {/* Challenge Brief */}
             <Card className="overflow-hidden">
               <CardHeader className="pb-0">
@@ -283,13 +364,32 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
               </Card>
             )}
 
-            {session?.role === "STUDENT" && challenge.status === "OPEN" && !myTeam && (
+            {session && challenge.status === "OPEN" && !myTeam && (
               <Card>
                 <CardHeader>
                   <h2 className="font-heading font-semibold text-xl text-text-primary">Form a New Team</h2>
                 </CardHeader>
                 <CardContent>
                   <JoinTeamForm challengeId={challenge.id} createNew />
+                </CardContent>
+              </Card>
+            )}
+
+            {session && challenge.status === "OPEN" && !myTeam && (
+              <Card>
+                <CardHeader>
+                  <h2 className="font-heading font-semibold text-xl text-text-primary">Submit as Individual</h2>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-text-secondary mb-4">Submit a solution without forming a team.</p>
+                  <StyledLink 
+                    href={`/challenges/${challenge.id}/submit`}
+                    variant="primary" 
+                    className="w-full gap-2 justify-center"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Submit as Individual
+                  </StyledLink>
                 </CardContent>
               </Card>
             )}
@@ -306,15 +406,13 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
                         View Submission
                       </Button>
                     </Link>
-                  ) : myTeam.lead.id === session?.id ? (
+                  ) : (
                     <Link href={`/challenges/${challenge.id}/submit?team=${myTeam.id}`}>
                       <Button variant="primary" className="w-full gap-2">
                         <FileText className="h-4 w-4" />
                         Submit Solution
                       </Button>
                     </Link>
-                  ) : (
-                    <p className="text-sm text-text-muted">Only the team lead can submit.</p>
                   )}
                 </CardContent>
               </Card>

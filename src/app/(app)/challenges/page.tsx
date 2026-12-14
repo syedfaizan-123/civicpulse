@@ -193,52 +193,48 @@ export default async function ChallengesPage({
             />
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {challenges.map((challenge) => {
-                const deadline = new Date(challenge.deadline);
-                const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-                const statusInfo = statusLabels[challenge.status];
-                return (
-                  <Link key={challenge.id} href={`/challenges/${challenge.id}`} className="block">
-                    <Card className="h-full group transition-all duration-300 hover:shadow-[var(--shadow-elevated)] hover:-translate-y-1">
-                      <CardContent className="p-6 flex flex-col h-full">
-                        {/* Status & Category Badges */}
-                        <div className="flex flex-wrap items-center gap-2 mb-4">
-                          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                          <Badge variant="outline">{categoryLabels[challenge.category]}</Badge>
-                        </div>
-
-                        {/* Title */}
-                        <h2 className="font-heading font-semibold text-xl text-text-primary mb-3 group-hover:text-text-primary/80 transition-colors line-clamp-2">
-                          {challenge.title}
-                        </h2>
-
-                        {/* Summary */}
-                        <p className="text-text-secondary mb-5 line-clamp-3 flex-1">{challenge.summary}</p>
-
-                        {/* Meta Footer */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border-light">
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
-                            <span className="flex items-center gap-1.5">
-                              <Calendar className="h-4 w-4" aria-hidden="true" />
-                              {daysLeft > 0 ? `${daysLeft}d left` : "Closed"}
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                              <Users className="h-4 w-4" aria-hidden="true" />
-                              {challenge._count.teams} team{challenge._count.teams !== 1 ? "s" : ""}
-                            </span>
-                            <span className="flex items-center gap-1.5 text-text-primary font-medium">
-                              SDG {challenge.sdg}
+              {(() => {
+                const now = new Date();
+                return challenges.map((challenge) => {
+                  const deadline = new Date(challenge.deadline);
+                  const daysLeft = Math.ceil((new Date(challenge.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  const statusInfo = statusLabels[challenge.status];
+                  return (
+                    <Link key={challenge.id} href={`/challenges/${challenge.id}`} className="block">
+                      <Card className="h-full group transition-all duration-300 hover:shadow-[var(--shadow-elevated)] hover:-translate-y-1">
+                        <CardContent className="p-6 flex flex-col h-full">
+                          <div className="flex flex-wrap items-center gap-2 mb-4">
+                            <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                            <Badge variant="outline">{categoryLabels[challenge.category]}</Badge>
+                          </div>
+                          <h2 className="font-heading font-semibold text-xl text-text-primary mb-3 group-hover:text-text-primary/80 transition-colors line-clamp-2">
+                            {challenge.title}
+                          </h2>
+                          <p className="text-text-secondary mb-5 line-clamp-3 flex-1">{challenge.summary}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border-light">
+                            <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
+                              <span className="flex items-center gap-1.5">
+                                <Calendar className="h-4 w-4" aria-hidden="true" />
+                                {daysLeft > 0 ? `${daysLeft}d left` : "Closed"}
+                              </span>
+                              <span className="flex items-center gap-1.5">
+                                <Users className="h-4 w-4" aria-hidden="true" />
+                                {challenge._count.teams} team{challenge._count.teams !== 1 ? "s" : ""}
+                              </span>
+                              <span className="flex items-center gap-1.5 text-text-primary font-medium">
+                                SDG {challenge.sdg}
+                              </span>
+                            </div>
+                            <span className="text-xs text-text-muted">
+                              {challenge.poster.orgName || challenge.poster.name}
                             </span>
                           </div>
-                          <span className="text-xs text-text-muted">
-                            {challenge.poster.orgName || challenge.poster.name}
-                          </span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  );
+                })
+              })()}
             </div>
           )}
         </div>

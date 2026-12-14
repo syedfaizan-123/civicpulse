@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 /* ===== CIVICCONNECT GREYSCALE DESIGN SYSTEM ===== */
 /* Monochromatic grey palette - premium, sophisticated, editorial */

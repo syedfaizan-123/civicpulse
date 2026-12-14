@@ -4,6 +4,6 @@ import NewChallengeForm from "./NewChallengeForm";
 export const dynamic = "force-dynamic";
 
 export default async function NewChallengePage() {
-  await requireRole("UNIVERSITY", "INDUSTRY");
+  await requireRole("STUDENT", "UNIVERSITY", "INDUSTRY");
   return <NewChallengeForm />;
 }
